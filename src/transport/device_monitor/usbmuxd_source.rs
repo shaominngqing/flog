@@ -200,8 +200,20 @@ fn handle_detached(
     };
     // Only remove the device when *every* interface for this serial has
     // detached — otherwise the phone still has a live tunnel.
-    let still_attached = device_id_to_serial.values().any(|s| s == &serial);
-    if !still_attached {
+    let remaining_device_id = device_id_to_serial
+        .iter()
+        .find_map(|(id, s)| (s == &serial).then_some(*id));
+    if let Some(remaining_device_id) = remaining_device_id {
+        if let Some(existing) = tracker.get(&serial) {
+            tracker.update(Device {
+                id: serial,
+                name: existing.name.clone(),
+                kind: DeviceKind::IosUsb {
+                    device_id: remaining_device_id,
+                },
+            });
+        }
+    } else {
         tracker.remove(&serial);
     }
 }

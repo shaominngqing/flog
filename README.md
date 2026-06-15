@@ -401,7 +401,7 @@ flog devices     # 列出发现的设备和 flog_dart App
 - [`docs/PROTOCOL.md`](docs/PROTOCOL.md) — flog ↔ flog_dart 线协议规范。
 - [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — 审计分类 / 测试规约 / commit 约定。
 
-当前版本 **0.8.0** —— 新增 Network Timing 采集和终端时间线，并保留渐进式 `flog ai` 检查命令和
+当前版本 **0.8.1** —— 修复移动端恢复前台时的重复重连和 iOS USB 多接口 DeviceID 切换问题，并保留 Network Timing 采集、终端时间线和渐进式 `flog ai` 检查命令。
 `flog install-skill` 项目级 AI 使用说明，覆盖 Codex、Claude Code、Cursor，
 同时保持 AI 输出默认精简和脱敏。完整审计线索见 `docs/superpowers/`。
 

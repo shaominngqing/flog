@@ -3,6 +3,18 @@
 All notable changes to flog. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 0.8.1 — 2026-06-15
+
+### Fixed
+
+- Avoid forcing a Dart-side WebSocket server restart on mobile resume when a
+  flog client is still connected, preventing redundant Android reconnects
+  after lock-screen wake.
+- Keep iOS USB reconnects on the live usbmuxd DeviceID when a multi-interface
+  iPhone or iPad detaches the previously selected interface.
+
+---
+
 ## 0.6.0 — 2026-06-04
 
 ### What's new

@@ -96,7 +96,12 @@ class _FlogLifecycleRestarter with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (!_restartPolicy.shouldRestart(state)) return;
+    if (!_restartPolicy.shouldRestart(
+      state,
+      hasConnectedClients: FlogServer.instance.connected,
+    )) {
+      return;
+    }
     unawaited(FlogServer.instance.restart(port: _port));
   }
 }

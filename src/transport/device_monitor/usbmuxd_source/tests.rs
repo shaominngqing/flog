@@ -146,12 +146,43 @@ fn handle_detached_other_interface_preserves_device() {
     let mut map: HashMap<u32, String> = HashMap::new();
     map.insert(5, "SN".into());
     map.insert(7, "SN".into()); // Second interface still attached.
-    handle_detached(detached_msg(5), &mut tracker, &mut map);
+    handle_detached(detached_msg(7), &mut tracker, &mut map);
 
     // No Removed emitted — the other interface still holds it open.
     assert!(rx.try_recv().is_err());
-    assert!(map.contains_key(&7));
-    assert!(!map.contains_key(&5));
+    assert!(map.contains_key(&5));
+    assert!(!map.contains_key(&7));
+}
+
+#[test]
+fn handle_detached_current_interface_updates_to_remaining_device_id() {
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+    let mut tracker = DeviceTracker::new(tx);
+    tracker.add(Device {
+        id: "SN".into(),
+        name: "iPad".into(),
+        kind: DeviceKind::IosUsb { device_id: 5 },
+    });
+    let _ = rx.try_recv();
+
+    let mut map: HashMap<u32, String> = HashMap::new();
+    map.insert(5, "SN".into());
+    map.insert(7, "SN".into());
+    handle_detached(detached_msg(5), &mut tracker, &mut map);
+
+    match rx.try_recv().expect("Updated") {
+        DeviceEvent::Updated(d) => {
+            assert_eq!(d.id, "SN");
+            assert_eq!(d.name, "iPad");
+            assert!(matches!(d.kind, DeviceKind::IosUsb { device_id: 7 }));
+        }
+        _ => panic!("expected Updated"),
+    }
+    assert!(matches!(
+        tracker.get("SN").map(|d| &d.kind),
+        Some(DeviceKind::IosUsb { device_id: 7 })
+    ));
+    assert!(rx.try_recv().is_err(), "no remove emitted");
 }
 
 #[test]

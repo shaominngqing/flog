@@ -3,6 +3,16 @@
 All notable changes to `flog_dart`. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 0.10.1 — 2026-06-15
+
+### Fixed
+
+- Avoid restarting the embedded WebSocket server on mobile resume while a flog
+  TUI client is still connected. This prevents redundant Android reconnects
+  after lock-screen wake while preserving recovery when no client remains.
+
+---
+
 ## 0.10.0 — 2026-06-11
 
 ### Added
