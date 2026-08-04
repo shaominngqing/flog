@@ -169,6 +169,7 @@ pub fn draw_network_op2(f: &mut Frame, app: &mut App, area: Rect) {
         ("PUT", MethodFilter::Put),
         ("DEL", MethodFilter::Delete),
         ("PATCH", MethodFilter::Patch),
+        ("QUERY", MethodFilter::Query),
     ];
     for (label, val) in method_pills {
         let selected = method == *val;

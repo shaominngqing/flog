@@ -817,18 +817,24 @@ bottom-up: `transport/` → `input/` → `domain/` → `parser/` → `app/` →
 
 ### `flog_dart/lib/src/flog_dio.dart`
 
-- **Purpose:** `FlogDio` — drop-in `Dio` replacement. Automatically
-  inserts `FlogMockInterceptor` + `FlogHttpInterceptor` at the front
-  of the chain so business interceptors added later cannot hide
-  responses from flog.
-- **Key class:** `FlogDio` (extends / delegates to `Dio`);
-  `FlogHttpConfig`; `SseResponse`.
+- **Purpose:** deprecated source-compatibility facade for the legacy
+  `FlogDio` constructor. It is an extension type represented by real Dio, so
+  the resolved Dio API remains available without hand-written delegates.
+- **Key type:** `FlogDio` extension type; `SseResponse`.
 - **Convenience:** `sse(path, {method, data, headers})` returns
   `SseResponse` with a `Stream<String>` of parsed events.
 - **Timing:** wraps the active `HttpClientAdapter` with
   `FlogTimingHttpClientAdapter` when flog is enabled; custom adapters set
   later are wrapped too.
 - **Audit:** DART-010.
+
+### `flog_dart/lib/src/flog_instrumentation.dart`
+
+- **Purpose:** recommended idempotent boundary for caller-owned Dio instances.
+- **Key API:** `instrumentDio(Dio, {FlogHttpConfig?}) -> Dio`,
+  `FlogDioInstrumentation.install`.
+- **Invariant:** one Mock interceptor, one HTTP interceptor, one timing adapter;
+  order is `Mock -> HTTP -> business`; replay uses the same Dio.
 
 ### `flog_dart/lib/src/flog_dio_sse.dart`
 

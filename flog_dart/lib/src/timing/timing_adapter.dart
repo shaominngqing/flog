@@ -14,12 +14,26 @@ class FlogTimingHttpClientAdapter implements HttpClientAdapter {
   final FlogTimingClock _clock;
   final String _source;
 
-  FlogTimingHttpClientAdapter.wrap(
+  /// Wraps [inner] once. Passing an already wrapped adapter returns it
+  /// unchanged, which keeps instrumentation installation idempotent.
+  factory FlogTimingHttpClientAdapter.wrap(
     HttpClientAdapter inner, {
     FlogTimingClock? clock,
     String source = 'custom_adapter',
-  })  : _inner = inner,
-        _clock = clock ?? StopwatchTimingClock(),
+  }) {
+    if (inner is FlogTimingHttpClientAdapter) return inner;
+    return FlogTimingHttpClientAdapter._(
+      inner,
+      clock: clock,
+      source: source,
+    );
+  }
+
+  FlogTimingHttpClientAdapter._(
+    this._inner, {
+    FlogTimingClock? clock,
+    String source = 'custom_adapter',
+  })  : _clock = clock ?? StopwatchTimingClock(),
         _source = source;
 
   @override

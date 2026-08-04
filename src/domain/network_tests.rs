@@ -537,6 +537,7 @@ fn dom_025_flog_net_kind_req_minimal_payload() {
             p,
             method,
             url,
+            source,
             ts,
             size,
             ..
@@ -545,6 +546,7 @@ fn dom_025_flog_net_kind_req_minimal_payload() {
             assert!(p.is_none());
             assert!(method.is_none());
             assert!(url.is_none());
+            assert!(source.is_none());
             assert!(ts.is_none());
             assert!(size.is_none());
         }

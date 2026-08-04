@@ -172,11 +172,12 @@ fn seed_network_layout(app: &mut App) {
         ("method_PUT".into(), 49, 55),
         ("method_DEL".into(), 55, 61),
         ("method_PATCH".into(), 61, 69),
-        ("status_All".into(), 75, 81),
-        ("status_OK".into(), 81, 86),
-        ("status_Fail".into(), 86, 93),
-        ("status_Active".into(), 93, 102),
-        ("status_Pending".into(), 102, 112),
+        ("method_QUERY".into(), 69, 78),
+        ("status_All".into(), 84, 90),
+        ("status_OK".into(), 90, 95),
+        ("status_Fail".into(), 95, 102),
+        ("status_Active".into(), 102, 111),
+        ("status_Pending".into(), 111, 120),
     ];
     app.layout.list_y = 7;
     app.layout.list_height = 5;
@@ -617,6 +618,14 @@ fn ui_net_filter_pill_method_patch_sets_filter() {
 }
 
 #[test]
+fn ui_net_filter_pill_method_query_sets_filter() {
+    let mut app = app_with_n_network(1);
+    seed_network_layout(&mut app);
+    event::handle_mouse(&mut app, click(72, 5));
+    assert_eq!(app.network.filter.method, MethodFilter::Query);
+}
+
+#[test]
 fn ui_net_filter_pill_method_all_resets_filter() {
     let mut app = app_with_n_network(1);
     seed_network_layout(&mut app);
@@ -629,7 +638,7 @@ fn ui_net_filter_pill_method_all_resets_filter() {
 fn ui_net_filter_pill_status_ok_sets_filter() {
     let mut app = app_with_n_network(1);
     seed_network_layout(&mut app);
-    event::handle_mouse(&mut app, click(83, 5));
+    event::handle_mouse(&mut app, click(92, 5));
     assert_eq!(app.network.filter.status, StatusFilter::Completed);
 }
 
@@ -637,7 +646,7 @@ fn ui_net_filter_pill_status_ok_sets_filter() {
 fn ui_net_filter_pill_status_fail_sets_filter() {
     let mut app = app_with_n_network(1);
     seed_network_layout(&mut app);
-    event::handle_mouse(&mut app, click(88, 5));
+    event::handle_mouse(&mut app, click(97, 5));
     assert_eq!(app.network.filter.status, StatusFilter::Failed);
 }
 
@@ -645,7 +654,7 @@ fn ui_net_filter_pill_status_fail_sets_filter() {
 fn ui_net_filter_pill_status_active_sets_filter() {
     let mut app = app_with_n_network(1);
     seed_network_layout(&mut app);
-    event::handle_mouse(&mut app, click(95, 5));
+    event::handle_mouse(&mut app, click(104, 5));
     assert_eq!(app.network.filter.status, StatusFilter::Active);
 }
 
@@ -653,7 +662,7 @@ fn ui_net_filter_pill_status_active_sets_filter() {
 fn ui_net_filter_pill_status_pending_sets_filter() {
     let mut app = app_with_n_network(1);
     seed_network_layout(&mut app);
-    event::handle_mouse(&mut app, click(105, 5));
+    event::handle_mouse(&mut app, click(113, 5));
     assert_eq!(app.network.filter.status, StatusFilter::Pending);
 }
 
@@ -662,7 +671,7 @@ fn ui_net_filter_pill_status_all_resets_filter() {
     let mut app = app_with_n_network(1);
     seed_network_layout(&mut app);
     app.network.filter.status = StatusFilter::Completed;
-    event::handle_mouse(&mut app, click(78, 5));
+    event::handle_mouse(&mut app, click(86, 5));
     assert_eq!(app.network.filter.status, StatusFilter::All);
 }
 

@@ -27,7 +27,7 @@ export 'sse/event.dart' show SseEvent;
 ///
 /// * `byteStream.transform(...).transform(...).transform(...)` directly,
 ///   for full control over error handling and optional stages; or
-/// * [FlogDio.sse] which returns an [SseResponse] exposing both a legacy
+/// * `Dio.sse` on an instrumented Dio, which returns an [SseResponse] exposing both a legacy
 ///   `Stream<String>` and a typed `Stream<SseEvent>`.
 ///
 /// This shim is preserved so 0.7.x callers compile and run identically on

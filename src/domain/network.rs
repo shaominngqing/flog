@@ -322,6 +322,10 @@ pub enum FlogNetKind {
         body: Option<String>,
         #[serde(default)]
         size: Option<u64>,
+        /// Optional request origin. Values are additive strings so older
+        /// clients can omit the field and future origins remain compatible.
+        #[serde(default)]
+        source: Option<String>,
         #[serde(default)]
         ts: Option<u64>,
     },

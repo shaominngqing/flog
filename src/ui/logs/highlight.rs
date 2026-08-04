@@ -65,7 +65,7 @@ static RULES: LazyLock<Vec<HighlightRule>> = LazyLock::new(|| {
         },
         // HTTP 方法 — pill style
         HighlightRule {
-            regex: Regex::new(r"\b(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\b").unwrap(),
+            regex: Regex::new(r"\b(GET|POST|PUT|DELETE|PATCH|QUERY|HEAD|OPTIONS)\b").unwrap(),
             style: Style::default()
                 .fg(Color::Rgb(30, 32, 48)) // MANTLE
                 .bg(Color::Rgb(198, 160, 246)) // MAUVE

@@ -60,6 +60,28 @@ class SseResponse {
   });
 }
 
+/// SSE convenience for real Dio instances, including those returned by
+/// `instrumentDio`.
+extension FlogDioSseExtension on Dio {
+  /// Sends an HTTP request and returns a parsed SSE stream.
+  Future<SseResponse> sse(
+    String path, {
+    String method = 'GET',
+    dynamic data,
+    Options? options,
+    Map<String, dynamic>? queryParameters,
+  }) {
+    return flogSse(
+      this,
+      path,
+      method: method,
+      data: data,
+      options: options,
+      queryParameters: queryParameters,
+    );
+  }
+}
+
 /// Core implementation of the SSE convenience. Used by `FlogDio.sse()`.
 ///
 /// Split out of `flog_dio.dart` (DART-010) to keep that file under the

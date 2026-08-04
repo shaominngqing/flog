@@ -40,7 +40,7 @@ no Electron, no GUI.
 │   Flutter app  (flog_dart)     │ ───────────── JSON frames ──────────▶│   flog TUI  (this crate)     │
 │                                │                                       │                              │
 │  FlogServer (binds 9753..9762) │ ◀──── MockSync / Replay / Subscribe ──│  Transport layer             │
-│  FlogDio → Http/Sse/Ws         │                                       │  Input layer (WS client)     │
+│  instrumented Dio → Http/Sse   │                                       │  Input layer (WS client)     │
 │  FlogLogger → structured logs  │                                       │  Domain + Parser layers      │
 │  FlogStore (50K buffer)        │                                       │  App state machine           │
 └────────────────────────────────┘                                       │  UI layer (ratatui)          │
@@ -62,6 +62,11 @@ flog restart reconnects to whatever apps are still running.
 Both sides agree on a single wire protocol specified in
 [PROTOCOL.md](PROTOCOL.md). Versioning is additive: new fields use
 `#[serde(default)]` so older clients keep working.
+
+The Dio integration boundary is `instrumentDio(Dio) -> Dio`: it mutates the
+caller-owned real Dio idempotently with Mock, HTTP logging, timing, and replay
+registration. The deprecated `FlogDio` name is only an extension-type
+compatibility facade; it is not a hand-written Dio delegate.
 
 ## 3. Four-layer dependency graph
 

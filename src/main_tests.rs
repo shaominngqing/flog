@@ -229,6 +229,7 @@ fn dispatch_net_routes_to_network_store() {
         headers: None,
         body: None,
         size: None,
+        source: None,
         ts: None,
     };
     dispatch_client_message(&mut app, ClientMessage::Net { msg });

@@ -3,6 +3,19 @@
 All notable changes to flog. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 0.9.0 — 2026-08-04
+
+### What's new
+
+- Add end-to-end HTTP QUERY support in the Network Inspector, including
+  method filtering, keyboard and mouse selection, method coloring, cURL
+  export, and `flog ai net --method QUERY`.
+- Preserve open HTTP methods and request source metadata across replay, while
+  keeping the wire protocol backward compatible with older clients.
+- Add independent `flog_dart` Dio 5.10 and 5.11 compatibility fixtures.
+
+---
+
 ## 0.8.1 — 2026-06-15
 
 ### Fixed

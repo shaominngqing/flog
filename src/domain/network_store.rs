@@ -37,8 +37,9 @@ impl NetworkStore {
                 headers,
                 body,
                 size,
+                source,
                 ts,
-            } => self.handle_req(id, p, method, url, headers, body, size, ts),
+            } => self.handle_req(id, p, method, url, headers, body, size, source, ts),
             FlogNetKind::Res {
                 id,
                 status,
@@ -157,6 +158,7 @@ impl NetworkStore {
         headers: Option<serde_json::Value>,
         body: Option<String>,
         size: Option<u64>,
+        source: Option<String>,
         ts: Option<u64>,
     ) {
         self.ensure_capacity();
@@ -174,6 +176,13 @@ impl NetworkStore {
             Protocol::Sse => NetworkEntry::new_sse(id, method, url, String::new()),
             Protocol::Ws => NetworkEntry::new_ws(id, url, String::new()),
         };
+
+        if source
+            .as_deref()
+            .is_some_and(|value| value.eq_ignore_ascii_case("replay"))
+        {
+            entry.source = crate::domain::network::EntrySource::Replay;
+        }
 
         if let Some(h) = headers {
             entry.request_headers = Some(h.to_string());

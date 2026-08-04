@@ -233,7 +233,7 @@ flog 能识别任何 Flutter 日志输出。搭配 [flog_dart](https://pub.dev/p
 ```bash
 # pubspec.yaml
 dependencies:
-  flog_dart: ^0.10.0
+  flog_dart: ^0.11.0
 ```
 
 ### 初始化
@@ -252,13 +252,14 @@ void main() {
 
 ### 快速接入 Network Inspector（推荐）
 
-用 `FlogDio` 替换 `Dio`，零配置自动接入 Network Inspector + Mock：
+instrument 业务已有的真实 `Dio`，自动接入 Network Inspector + Mock：
 
 ```dart
+import 'package:dio/dio.dart';
 import 'package:flog_dart/flog_dart.dart';
 
-// 替换 Dio() → FlogDio()，自动注入 HTTP 日志 + Mock 拦截器
-final dio = FlogDio(baseUrl: 'https://api.example.com');
+final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com'));
+instrumentDio(dio); // 返回同一个 Dio，安装日志、Mock、Timing 和 Replay
 
 // 正常使用，所有请求自动出现在 flog Network 面板
 final response = await dio.get('/users');
@@ -273,6 +274,9 @@ await for (final event in sse.stream) {
 }
 ```
 
+`instrumentDio` 幂等，并保留当前 Dio 版本的完整 API，包括 Dio 5.11 的
+`query` / `queryUri`。旧的 `FlogDio(...)` 构造仍可迁移使用，但已 deprecated。
+
 > Release 构建自动 tree-shake：`flogEnabled` 在 release 模式为 `false`，所有 flog 代码被 AOT 移除，零开销。
 
 ### 日志
@@ -285,20 +289,22 @@ log.i('-> GET /api/users');
 log.e('Connection failed: $e');
 ```
 
-### 手动接入 Network Inspector
+### 自定义 Network Inspector
 
-如果不想用 `FlogDio`，可以手动添加拦截器：
+可通过 `FlogHttpConfig` 调整记录内容；业务拦截器可在 instrumentation
+前后添加，重复调用会恢复 Mock -> HTTP logging -> 业务拦截器的顺序：
 
 ```dart
 final dio = Dio();
-dio.interceptors.addAll([
-  FlogHttpInterceptor(),        // ← 必须放在最前面
-  ApiResponseInterceptor(),     // 业务逻辑拦截器
-  LoggingInterceptor(),
-]);
+dio.interceptors.add(ApiResponseInterceptor());
+instrumentDio(
+  dio,
+  config: const FlogHttpConfig(includeResponseBody: false),
+);
 ```
 
-> **注意：** `FlogHttpInterceptor` 必须添加在其他会修改或拦截响应的 interceptor **之前**。如果放在后面，当其他 interceptor 调用 `handler.reject()` 时，flog 看不到原始响应，请求会一直显示为 Pending 状态。
+> 若之后替换 `httpClientAdapter` 或调整 interceptor，再调用一次
+> `instrumentDio(dio)` 即可恢复 timing 包装与顺序。
 
 ### SSE 流式请求
 
@@ -359,6 +365,7 @@ await ws.close();
 | `c` | Copy as cURL（仅 HTTP） |
 | `y` | Copy Response（SSE Merged / WS Chat 模式下复制拼接文本） |
 | `r` | Replay 重放请求（仅 HTTP） |
+| `m` | 循环切换 Method 过滤（包含 QUERY） |
 | `M` | 从当前请求创建 Mock 规则（仅 HTTP） |
 | `Ctrl+M` | 打开 Mock 规则管理面板 |
 | `S` | 统计面板 |

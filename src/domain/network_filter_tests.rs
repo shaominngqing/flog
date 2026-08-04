@@ -108,9 +108,11 @@ fn dom_001_method_filter_variant_cycles_in_order() {
             MethodFilter::Put,
             MethodFilter::Delete,
             MethodFilter::Patch,
+            MethodFilter::Query,
         ]
     );
-    assert_eq!(MethodFilter::Patch.next(), MethodFilter::All);
+    assert_eq!(MethodFilter::Patch.next(), MethodFilter::Query);
+    assert_eq!(MethodFilter::Query.next(), MethodFilter::All);
     assert_eq!(MethodFilter::Delete.label(), "DEL");
 }
 
@@ -187,7 +189,9 @@ fn dom_001_status_filter_failed_only_matches_failed() {
 
 #[test]
 fn dom_001_method_filter_all_matches_any() {
-    for m in ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "HEAD"] {
+    for m in [
+        "GET", "POST", "PUT", "DELETE", "PATCH", "QUERY", "OPTIONS", "HEAD",
+    ] {
         assert!(MethodFilter::All.matches(m));
     }
 }
@@ -222,6 +226,14 @@ fn dom_001_method_filter_delete_matches_only_delete() {
 fn dom_001_method_filter_patch_matches_only_patch() {
     assert!(MethodFilter::Patch.matches("PATCH"));
     assert!(!MethodFilter::Patch.matches("PUT"));
+}
+
+#[test]
+fn method_filter_query_is_case_insensitive() {
+    assert!(MethodFilter::Query.matches("QUERY"));
+    assert!(MethodFilter::Query.matches("query"));
+    assert!(!MethodFilter::Query.matches("GET"));
+    assert_eq!(MethodFilter::Query.label(), "QUERY");
 }
 
 #[test]

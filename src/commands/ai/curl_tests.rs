@@ -38,3 +38,22 @@ fn curl_rejects_non_network_id() {
         "cURL export is only available for network request ids like net#42."
     );
 }
+
+#[test]
+fn curl_for_query_request_preserves_body() {
+    let mut app = App::new();
+    let mut entry = NetworkEntry::new_http(
+        43,
+        "QUERY".to_string(),
+        "https://api.example.com/search".to_string(),
+        String::new(),
+    );
+    entry.request_body = Some(r#"{"filter":"active"}"#.to_string());
+    app.network_store.push_entry(entry);
+
+    let value = build_curl(&app, &RecordId::Net(43), false).unwrap();
+    let curl = value["curl"].as_str().unwrap();
+
+    assert!(curl.contains("curl -X QUERY 'https://api.example.com/search'"));
+    assert!(curl.contains(r#"--data-raw '{"filter":"active"}'"#));
+}

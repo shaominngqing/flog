@@ -23,16 +23,15 @@ pub async fn replay_request(app: Arc<Mutex<App>>, entry: NetworkEntry) {
         return;
     }
 
-    // Build the reqwest request
-    let method = match entry.method.to_uppercase().as_str() {
-        "GET" => reqwest::Method::GET,
-        "POST" => reqwest::Method::POST,
-        "PUT" => reqwest::Method::PUT,
-        "DELETE" => reqwest::Method::DELETE,
-        "PATCH" => reqwest::Method::PATCH,
-        "HEAD" => reqwest::Method::HEAD,
-        "OPTIONS" => reqwest::Method::OPTIONS,
-        _ => reqwest::Method::GET,
+    // Build the reqwest request without narrowing the wire method to a fixed
+    // enum. Dio and flog keep methods open strings, so this also preserves
+    // QUERY and future valid methods in the archived fallback path.
+    let method = match replay_method(&entry.method) {
+        Ok(method) => method,
+        Err(error) => {
+            insert_failed_replay(&app, &entry, &error).await;
+            return;
+        }
     };
 
     let client = match reqwest::Client::builder()
@@ -135,6 +134,14 @@ pub async fn replay_request(app: Arc<Mutex<App>>, entry: NetworkEntry) {
     a.show_status("Replay complete".to_string());
 }
 
+fn replay_method(method: &str) -> Result<reqwest::Method, String> {
+    if method.is_empty() {
+        return Ok(reqwest::Method::GET);
+    }
+    reqwest::Method::from_bytes(method.as_bytes())
+        .map_err(|error| format!("Invalid HTTP method {method}: {error}"))
+}
+
 /// Helper: insert a failed replay entry when we can't even build the client.
 async fn insert_failed_replay(app: &Arc<Mutex<App>>, entry: &NetworkEntry, error: &str) {
     let replay_id = {
@@ -182,5 +189,12 @@ mod tests {
         // PHYS (needs tokio runtime + real HTTP) and cannot be exercised
         // from a sync unit test.
         let _fp = replay_request;
+    }
+
+    #[test]
+    fn replay_method_preserves_query_and_rejects_invalid_values() {
+        assert_eq!(replay_method("QUERY").unwrap().as_str(), "QUERY");
+        assert_eq!(replay_method("").unwrap(), reqwest::Method::GET);
+        assert!(replay_method("not a method").is_err());
     }
 }

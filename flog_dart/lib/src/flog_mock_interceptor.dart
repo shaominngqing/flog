@@ -72,7 +72,7 @@ class FlogMockRule {
 ///
 /// Rules live on `FlogMockInterceptor._rules` as process-wide static state,
 /// mirroring the single-TUI-drives-all-apps sync channel: the flog TUI
-/// broadcasts one rule table and expects every FlogDio in the same isolate
+/// broadcasts one rule table and expects every instrumented Dio in the same isolate
 /// to obey. Per-Dio scoping would split the rule table and break that
 /// contract, so the global store is deliberate. Tests that want isolation
 /// should call `updateRules([])` in setUp/tearDown.

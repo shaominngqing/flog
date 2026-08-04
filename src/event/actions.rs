@@ -90,6 +90,13 @@ pub(super) fn copy_as_curl(app: &mut App) {
         return;
     }
 
+    let cmd = build_curl_command(&entry);
+
+    let msg = copy_to_clipboard(&cmd);
+    app.show_status(format!("cURL {}", msg));
+}
+
+fn build_curl_command(entry: &crate::domain::network::NetworkEntry) -> String {
     let mut cmd = format!("curl -X {} '{}'", entry.method, entry.url);
 
     // Add headers
@@ -120,8 +127,7 @@ pub(super) fn copy_as_curl(app: &mut App) {
         }
     }
 
-    let msg = copy_to_clipboard(&cmd);
-    app.show_status(format!("cURL {}", msg));
+    cmd
 }
 
 /// Copy selected network request's response body to clipboard.
@@ -242,6 +248,10 @@ pub(super) fn copy_response(app: &mut App) {
     let msg = copy_to_clipboard(&text);
     app.show_status(format!("Response {}", msg));
 }
+
+#[cfg(test)]
+#[path = "actions_tests.rs"]
+mod tests;
 
 /// Trigger mock rule sync to connected clients.
 pub(super) fn trigger_mock_sync(app: &App) {

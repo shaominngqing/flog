@@ -7,6 +7,7 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
 use crate::app::{App, AppMode, ViewTab};
+use crate::domain::FilterVariant;
 
 use super::actions::{
     copy_as_curl, copy_current_log, copy_response, dispatch_enter_action, mock_from_selected,
@@ -197,6 +198,10 @@ pub(super) fn handle_normal_key(app: &mut App, key: KeyEvent) {
             KeyCode::Char('M') => mock_from_selected(app),
             KeyCode::Char('m') if key.modifiers.contains(KeyModifiers::CONTROL) => {
                 app.enter_mock_rules();
+            }
+            KeyCode::Char('m') => {
+                app.network.filter.method = app.network.filter.method.next();
+                app.network.invalidate_filter();
             }
             KeyCode::Char('S') => app.enter_network_stats(),
             KeyCode::Char('?') => app.enter_help(),

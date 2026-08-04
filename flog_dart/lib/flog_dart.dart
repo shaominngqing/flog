@@ -23,6 +23,9 @@ export 'src/flog_mock_interceptor.dart';
 export 'src/flog_sse_parser.dart';
 export 'src/flog_web_socket.dart';
 export 'src/flog_dio.dart' show FlogDio, FlogHttpConfig, SseResponse;
+export 'src/flog_dio_sse.dart' show FlogDioSseExtension;
+export 'src/flog_instrumentation.dart'
+    show FlogDioInstrumentation, instrumentDio;
 // DART-033 v0.8 — three composable SSE StreamTransformers. Users can
 // build their own pipeline, swap the reporter for a custom one, or
 // bypass the FlogSseParser shim entirely.

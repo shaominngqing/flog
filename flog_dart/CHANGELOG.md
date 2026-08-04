@@ -3,6 +3,37 @@
 All notable changes to `flog_dart`. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 0.11.0 - 2026-08-04
+
+### Added
+
+- Add `instrumentDio(Dio)` and `FlogDioInstrumentation.install(Dio)` as the
+  recommended integration. They install mock, HTTP logging, timing, and replay
+  support idempotently and return the same real Dio instance.
+- Support Dio 5.11 HTTP QUERY end to end: native `query`/`queryUri`, request and
+  error logging, mock matching, replay, progress callbacks, and Network
+  Inspector source metadata.
+- Add independent Dio 5.10.0 and 5.11.0 compatibility fixtures and CI jobs.
+- Add the `Dio.sse` extension so instrumented real Dio instances retain the
+  existing SSE convenience.
+
+### Changed
+
+- Replace the hand-written `FlogDio implements Dio` delegate with a deprecated
+  extension-type compatibility facade. It preserves constructor, Dio
+  assignment, SSE, options, adapter, transformer, interceptors, and clone
+  migration paths without copying Dio's interface.
+- Correct the supported dependency range to Dio `>=5.10.0 <6.0.0`, Dart
+  `>=3.3.0 <4.0.0`, and Flutter `>=3.19.0`. Previous `dio >=4.0.0` and Dart 3.0
+  declarations were broader than the implementation and were not tested.
+
+### Migration
+
+See [MIGRATION.md](MIGRATION.md) for the 0.10.x to 0.11.0 migration, including
+the extension-type runtime semantics and interceptor ordering contract.
+
+---
+
 ## 0.10.1 — 2026-06-15
 
 ### Fixed

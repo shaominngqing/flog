@@ -116,8 +116,7 @@ void main() {
       expect(sse.options.uri.toString(), contains('/path'));
     });
 
-    test('5. null-body response still produces both empty streams',
-        () async {
+    test('5. null-body response still produces both empty streams', () async {
       // Edge case: interceptor resolves with data=null (e.g. 204 No
       // Content). Both .stream and .events must be empty — not throw.
       final dio = Dio(BaseOptions(baseUrl: 'https://x.invalid'));
@@ -138,6 +137,15 @@ void main() {
       expect(await sse.stream.toList(), isEmpty);
       expect(await sse.events.toList(), isEmpty);
       expect(sse.statusCode, 204);
+    });
+
+    test('6. real Dio returned by instrumentDio keeps sse convenience',
+        () async {
+      final dio = _dioWithBody('data: extension\n\n');
+
+      final sse = await dio.sse('/chat');
+
+      expect((await sse.events.single).data, 'extension');
     });
   });
 }
