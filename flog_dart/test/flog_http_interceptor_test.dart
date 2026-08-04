@@ -82,7 +82,8 @@ class _ErrHandler implements ErrorInterceptorHandler {
   void resolve(Response response) {}
 
   @override
-  void reject(DioException error) {}
+  void reject(DioException error,
+      [bool callFollowingErrorInterceptor = false]) {}
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

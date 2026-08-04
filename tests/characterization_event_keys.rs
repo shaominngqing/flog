@@ -17,6 +17,7 @@ use crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyEventState, KeyModifi
 use flog::app::{App, AppMode, InputField, ViewTab};
 use flog::domain::entry::{InputSource, LogEntry, LogLevel};
 use flog::domain::network::{NetworkEntry, SseChunk};
+use flog::domain::network_filter::MethodFilter;
 use flog::event;
 
 // ---- Event builders -------------------------------------------------
@@ -575,6 +576,30 @@ fn ui_007_network_ctrl_m_opens_mock_rules_panel_if_connected() {
     event::handle_key(&mut app, key_ctrl('m'));
     assert_eq!(app.mode, AppMode::Normal);
     assert!(app.status_message.is_some());
+}
+
+#[test]
+fn ui_007_network_m_cycles_method_filter_through_query_and_all() {
+    let mut app = app_with_n_network(1);
+    let mut seen = Vec::new();
+
+    for _ in 0..7 {
+        event::handle_key(&mut app, key('m'));
+        seen.push(app.network.filter.method);
+    }
+
+    assert_eq!(
+        seen,
+        vec![
+            MethodFilter::Get,
+            MethodFilter::Post,
+            MethodFilter::Put,
+            MethodFilter::Delete,
+            MethodFilter::Patch,
+            MethodFilter::Query,
+            MethodFilter::All,
+        ]
+    );
 }
 
 #[test]

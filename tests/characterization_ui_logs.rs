@@ -1152,6 +1152,17 @@ fn highlight_auto_highlight_status_code_2xx_green() {
 }
 
 #[test]
+fn highlight_auto_highlight_query_method() {
+    use flog::ui::logs::highlight::auto_highlight;
+    use ratatui::style::{Modifier, Style};
+    let spans = auto_highlight("QUERY /search", Style::default());
+    let matched = spans
+        .iter()
+        .any(|span| span.content == "QUERY" && span.style.add_modifier.contains(Modifier::BOLD));
+    assert!(matched, "no QUERY method highlight");
+}
+
+#[test]
 fn highlight_auto_highlight_status_code_4xx_yellow() {
     use flog::ui::logs::highlight::auto_highlight;
     use ratatui::style::Style;

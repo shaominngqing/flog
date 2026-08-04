@@ -15,6 +15,7 @@ fn req(id: u64) -> FlogNetKind {
         headers: None,
         body: None,
         size: None,
+        source: None,
         ts: None,
     }
 }
@@ -44,6 +45,7 @@ fn req_http(id: u64, method: &str, url: &str) -> FlogNetKind {
         headers: None,
         body: None,
         size: None,
+        source: None,
         ts: None,
     }
 }
@@ -57,6 +59,7 @@ fn req_sse(id: u64, method: &str, url: &str) -> FlogNetKind {
         headers: None,
         body: None,
         size: None,
+        source: None,
         ts: None,
     }
 }
@@ -70,6 +73,7 @@ fn req_ws(id: u64, url: &str) -> FlogNetKind {
         headers: None,
         body: None,
         size: None,
+        source: None,
         ts: None,
     }
 }
@@ -326,6 +330,7 @@ fn dom_006_req_missing_method_defaults_to_empty() {
         headers: None,
         body: None,
         size: None,
+        source: None,
         ts: None,
     });
     assert_eq!(store.get(0).unwrap().method, "");
@@ -342,6 +347,7 @@ fn dom_006_req_missing_url_defaults_to_empty() {
         headers: None,
         body: None,
         size: None,
+        source: None,
         ts: None,
     });
     assert_eq!(store.get(0).unwrap().url, "");
@@ -358,9 +364,31 @@ fn dom_006_req_unknown_protocol_defaults_to_http() {
         headers: None,
         body: None,
         size: None,
+        source: None,
         ts: None,
     });
     assert_eq!(store.get(0).unwrap().protocol, Protocol::Http);
+}
+
+#[test]
+fn request_source_replay_is_preserved() {
+    let mut store = NetworkStore::new();
+    store.process_message(FlogNetKind::Req {
+        id: 7,
+        p: Some("http".into()),
+        method: Some("QUERY".into()),
+        url: Some("https://x.com/search".into()),
+        headers: None,
+        body: Some("query-body".into()),
+        size: None,
+        source: Some("replay".into()),
+        ts: None,
+    });
+
+    let entry = store.get(0).expect("replayed QUERY entry");
+    assert_eq!(entry.method, "QUERY");
+    assert_eq!(entry.request_body.as_deref(), Some("query-body"));
+    assert_eq!(entry.source, EntrySource::Replay);
 }
 
 #[test]
@@ -397,6 +425,7 @@ fn handle_req_stores_headers_body_and_timestamp() {
         headers: Some(serde_json::json!({"Content-Type": "application/json"})),
         body: Some("{\"a\":1}".into()),
         size: None,
+        source: None,
         ts: Some(1_700_000_000_000),
     });
 
@@ -420,6 +449,7 @@ fn handle_req_size_field_overrides_body_len() {
         headers: None,
         body: Some("abc".into()),
         size: Some(999),
+        source: None,
         ts: None,
     });
     // size after body is applied last → 999

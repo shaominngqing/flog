@@ -250,6 +250,7 @@ pub(super) fn pill_id_to_region(id: &str) -> Option<ClickRegion> {
         "method_PUT" => ClickRegion::NetworkMethodPill(MethodFilter::Put),
         "method_DEL" => ClickRegion::NetworkMethodPill(MethodFilter::Delete),
         "method_PATCH" => ClickRegion::NetworkMethodPill(MethodFilter::Patch),
+        "method_QUERY" => ClickRegion::NetworkMethodPill(MethodFilter::Query),
         "status_All" => ClickRegion::NetworkStatusPill(StatusFilter::All),
         "status_OK" => ClickRegion::NetworkStatusPill(StatusFilter::Completed),
         "status_Fail" => ClickRegion::NetworkStatusPill(StatusFilter::Failed),

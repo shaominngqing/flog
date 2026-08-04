@@ -147,7 +147,7 @@ Both Logs and Network use the same pattern. `auto_scroll` lives on `LogsViewStat
 
 - `Flog.init({int port = 9753})` — one-line bootstrap: starts `FlogServer` on the first free port in `[port, port+9]`, auto-detects app/package/version via `package_info_plus`, captures `debugPrint` + `FlutterError.onError` + `PlatformDispatcher.onError` (DART-023: `PackageInfo` errors now logged via `debugPrint`).
 - `FlogLogger` — Structured `[LEVEL][Tag] message` logging. `verbose/debug/info/warning/error` + `v/d/i/w/e` shorthands, optional `error` + `stackTrace` params.
-- `FlogDio` — Drop-in `Dio` replacement that auto-inserts `FlogMockInterceptor` + `FlogHttpInterceptor` at the front of the chain. `FlogDio.sse(...)` convenience returns `SseResponse` (`stream: Stream<String>` of parsed events) (DART-010 split out `flog_dio_sse.dart`).
+- `instrumentDio(Dio)` — Recommended idempotent boundary for caller-owned real Dio instances. Installs `FlogMockInterceptor`, `FlogHttpInterceptor`, timing, and Replay while preserving the resolved Dio API. The deprecated `FlogDio` extension-type facade remains for migration. `Dio.sse(...)` returns `SseResponse` (DART-010 split out `flog_dio_sse.dart`).
 - `FlogHttpInterceptor` — Dio interceptor for HTTP request/response logging (⚠ must be BEFORE response-modifying interceptors). DART-001/002 fixes: SSE parser now W3C-compliant; `SseEvent` + `FlogSseParser.wrapTyped` API added. DART-007 fixed byte-vs-char truncation; DART-008 fixed `_idMap` leak on early-reject; DART-027 added `_emitHttpCompletion` helper to dedupe ~30-line request-emit logic.
 - `FlogMockInterceptor` — Dio interceptor that intercepts requests matching rules synced from the flog TUI over the WebSocket control channel (`{"type":"mock_sync","rules":"<json array>"}`). Matching is substring / first-match-wins / case-sensitive on URL; optional method filter (DART-013). DART-004 guard: onRequest is a no-op when `flogEnabled == false`.
 - `FlogSseParser` — SSE stream wrapper with chunk-level logging. Typed API: `FlogSseParser.wrapTyped(stream, url:, method:, ...)` returning `Stream<SseEvent>`. See the flog_dart/test/ suite for the contract.
@@ -164,7 +164,7 @@ Audit DART-033 deferred seven SSE-subsystem design issues (layering mix, closure
 
 ### Mock System
 
-Mock rules are created in the flog TUI (Network tab → `M` to open mock rules panel). Rules define URL pattern, optional method filter, status code, response body, and optional delay. The TUI syncs rules to the running Dart app over the WebSocket control channel (`{"type":"mock_sync","rules":"<json array>"}`). `FlogMockInterceptor` (inserted automatically by `FlogDio`) intercepts matching requests and resolves with the canned response. Mocked requests are still logged and appear in the Network Inspector tagged as "Mocked".
+Mock rules are created in the flog TUI (Network tab → `M` to open mock rules panel). Rules define URL pattern, optional method filter, status code, response body, and optional delay. The TUI syncs rules to the running Dart app over the WebSocket control channel (`{"type":"mock_sync","rules":"<json array>"}`). `FlogMockInterceptor` (installed by `instrumentDio`) intercepts matching requests and resolves with the canned response. Mocked requests are still logged and appear in the Network Inspector tagged as "Mocked".
 
 ## CI/CD
 

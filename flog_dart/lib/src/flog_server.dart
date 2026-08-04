@@ -13,9 +13,11 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart'
     show FlutterError, FlutterErrorDetails, debugPrint;
+import 'package:meta/meta.dart' show visibleForTesting;
 
 import 'flog_mock_interceptor.dart';
 import 'flog_net.dart' show flogEnabled;
+import 'flog_request_metadata.dart' show kFlogReplayExtrasKey;
 import 'flog_store.dart';
 
 /// Singleton WebSocket server for communicating with flog TUI.
@@ -117,8 +119,8 @@ class FlogServer {
 
   /// Register a [Dio] instance for network replay.
   ///
-  /// Called by [FlogDio] automatically. When the flog TUI triggers a
-  /// replay, this Dio instance is used to re-execute the request.
+  /// Called by `instrumentDio`. When the flog TUI triggers a replay, this Dio
+  /// instance is used to re-execute the request.
   void registerDio(Dio dio) {
     _dio = dio;
   }
@@ -312,7 +314,6 @@ class FlogServer {
   }
 
   void _handleReplay(Map<String, dynamic> data) {
-    if (_dio == null) return;
     final method = data['method'] as String? ?? 'GET';
     final url = data['url'] as String?;
     if (url == null) return;
@@ -325,23 +326,51 @@ class FlogServer {
       } catch (_) {}
     }
 
-    // DART-017: previously `.ignore()` swallowed every replay error.
-    // Surface failures via debugPrint so the developer can see why a
-    // replay never shows up in the TUI. Interceptors on the registered
-    // Dio still emit their normal `req` / `res` / `err` frames, so the
-    // TUI also sees the result inline; this log is a last-resort
-    // diagnostic for the fire-and-forget case.
-    unawaited(() async {
-      try {
-        await _dio!.request(
-          url,
-          data: data['body'],
-          options: Options(method: method, headers: headers),
-        );
-      } catch (e) {
-        debugPrint('flog_dart: replay failed for $method $url: $e');
-      }
-    }());
+    unawaited(_replay(
+      method: method,
+      url: url,
+      headers: headers,
+      body: data['body'],
+    ));
+  }
+
+  Future<void> _replay({
+    required String method,
+    required String url,
+    Map<String, dynamic>? headers,
+    Object? body,
+  }) async {
+    final dio = _dio;
+    if (dio == null) return;
+    try {
+      await dio.request(
+        url,
+        data: body,
+        options: Options(
+          method: method,
+          headers: headers,
+          extra: {kFlogReplayExtrasKey: true},
+        ),
+      );
+    } catch (e) {
+      debugPrint('flog_dart: replay failed for $method $url: $e');
+    }
+  }
+
+  /// Executes the same replay path as a TUI `replay` frame.
+  @visibleForTesting
+  Future<void> replayForTesting({
+    required String method,
+    required String url,
+    Map<String, dynamic>? headers,
+    Object? body,
+  }) {
+    return _replay(
+      method: method,
+      url: url,
+      headers: headers,
+      body: body,
+    );
   }
 
   void _removeClient(WebSocket ws) {

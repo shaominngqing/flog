@@ -180,7 +180,7 @@ flog recognises any Flutter log output; pair it with [flog_dart](https://pub.dev
 ```yaml
 # pubspec.yaml
 dependencies:
-  flog_dart: ^0.10.0
+  flog_dart: ^0.11.0
 ```
 
 ### Bootstrap
@@ -199,12 +199,14 @@ void main() {
 
 ### Network Inspector (recommended)
 
-Swap `Dio()` for `FlogDio()` — zero config, auto-injected HTTP logging + mock:
+Instrument the real `Dio` your application already owns:
 
 ```dart
+import 'package:dio/dio.dart';
 import 'package:flog_dart/flog_dart.dart';
 
-final dio = FlogDio(baseUrl: 'https://api.example.com');
+final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com'));
+instrumentDio(dio); // Returns the same Dio with logging, mock, timing, and replay
 
 // Normal Dio API; every request appears in the flog Network panel
 final response = await dio.get('/users');
@@ -219,6 +221,10 @@ await for (final event in sse.stream) {
 }
 ```
 
+`instrumentDio` is idempotent and preserves the complete API of the resolved
+Dio version, including Dio 5.11 `query` / `queryUri`. The old `FlogDio(...)`
+constructor remains available as a deprecated migration facade.
+
 > Release builds tree-shake automatically: `flogEnabled` is `false` in release and all flog code is removed by AOT.
 
 ### Logging
@@ -231,18 +237,20 @@ log.i('-> GET /api/users');
 log.e('Connection failed', error: e, stackTrace: st);
 ```
 
-### Manual interceptors
+### Custom Network Inspector configuration
 
 ```dart
 final dio = Dio();
-dio.interceptors.addAll([
-  FlogHttpInterceptor(),        // ← must be FIRST
-  ApiResponseInterceptor(),
-  LoggingInterceptor(),
-]);
+dio.interceptors.add(ApiResponseInterceptor());
+instrumentDio(
+  dio,
+  config: const FlogHttpConfig(includeResponseBody: false),
+);
 ```
 
-> **Ordering matters.** `FlogHttpInterceptor` must sit before any interceptor that calls `handler.reject()`. Otherwise flog never sees the response and the request stays Pending forever.
+If application code later replaces `httpClientAdapter` or reorders
+interceptors, call `instrumentDio(dio)` again to restore the timing wrapper and
+`Mock -> HTTP logging -> business` order.
 
 ### SSE
 
@@ -303,6 +311,7 @@ Press `?` inside flog for the full interactive help.
 | `c` | Copy as cURL (HTTP only) |
 | `y` | Copy response (Merged / Chat in streaming modes) |
 | `r` | Replay request (HTTP only) |
+| `m` | Cycle Method filter (includes QUERY) |
 | `M` | Create mock rule from selected (HTTP only) |
 | `Ctrl+M` | Open mock rules panel |
 | `S` | Stats overlay |

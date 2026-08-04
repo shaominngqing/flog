@@ -447,6 +447,7 @@ fn ui_filter_method_pills_rendered() {
     assert!(text.contains(" POST "));
     assert!(text.contains(" DEL "));
     assert!(text.contains(" PATCH "));
+    assert!(text.contains(" QUERY "));
 }
 
 #[test]

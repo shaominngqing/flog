@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import 'flog_net.dart' show flogEnabled, nextNetId, emitNet;
 import 'flog_mock_interceptor.dart' show kFlogMockedExtrasKey;
+import 'flog_request_metadata.dart' show kFlogReplayExtrasKey;
 import 'timing/timing_adapter.dart';
 import 'timing/timing_trace.dart';
 
@@ -104,6 +105,7 @@ class FlogHttpInterceptor extends Interceptor {
     if (includeRequestBody && options.data != null) {
       data['body'] = _truncate(_encodeBody(options.data));
     }
+    _addRequestSource(data, options);
 
     emitNet(data);
     handler.next(options);
@@ -172,7 +174,17 @@ class FlogHttpInterceptor extends Interceptor {
     if (includeRequestBody && options.data != null) {
       data['body'] = _truncate(_encodeBody(options.data));
     }
+    _addRequestSource(data, options);
     emitNet(data);
+  }
+
+  void _addRequestSource(
+    Map<String, dynamic> data,
+    RequestOptions options,
+  ) {
+    if (options.extra[kFlogReplayExtrasKey] == true) {
+      data['source'] = 'replay';
+    }
   }
 
   /// Emit the terminal `res` frame for a completed HTTP request.
@@ -242,7 +254,7 @@ class FlogHttpInterceptor extends Interceptor {
         't': 'res',
         'p': 'http',
         'status': response.statusCode,
-        'error': err.message ?? err.type.toString(),
+        'error': _errorMessage(err),
       };
 
       if (duration != null) {
@@ -268,7 +280,7 @@ class FlogHttpInterceptor extends Interceptor {
         'id': id,
         't': 'err',
         'p': 'http',
-        'error': err.message ?? err.type.toString(),
+        'error': _errorMessage(err),
       };
 
       if (duration != null) {
@@ -322,5 +334,9 @@ class FlogHttpInterceptor extends Interceptor {
       return trace.toJson();
     }
     return null;
+  }
+
+  String _errorMessage(DioException error) {
+    return error.message ?? error.error?.toString() ?? error.type.toString();
   }
 }

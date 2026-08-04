@@ -18,12 +18,22 @@ out of release dependency resolution:
 
 ```yaml
 dev_dependencies:
-  flog_dart: ^0.7.2
+  flog_dart: ^0.11.0
 ```
 
 If you need to reference types from `flog_dart` in your own code
 (e.g. a subclass of `FlogLogger`), use a regular `dependencies:` entry;
 `flogEnabled` still tree-shakes the implementation out in release builds.
+
+### Requirements
+
+- Dart `>=3.3.0 <4.0.0`
+- Flutter `>=3.19.0`
+- Dio `>=5.10.0 <6.0.0`
+
+Dio 5.10.0 and 5.11.0 are exercised in independent compatibility fixtures.
+Dio 4 is no longer declared because current flog instrumentation uses Dio 5
+APIs and the former `>=4.0.0` claim was not backed by compatibility tests.
 
 ## Quick start
 
@@ -64,35 +74,52 @@ Set `FlogLogger.printToConsole = true` to also echo every log to the
 Flutter debug console — handy when you're not attached to the flog TUI
 but still want to see what `flog_dart` would have sent.
 
-## Network inspector — `FlogDio`
+## Network inspector
 
-Drop-in `Dio` replacement:
+Instrument the Dio instance your application already owns:
 
 ```dart
+import 'package:dio/dio.dart';
 import 'package:flog_dart/flog_dart.dart';
 
-final dio = FlogDio(baseUrl: 'https://api.example.com');
+final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com'));
+instrumentDio(dio);
 final response = await dio.get('/users');
 ```
 
-`FlogDio` inserts two interceptors at the front of the chain:
+`instrumentDio` returns the same real Dio instance, so the complete API from
+the resolved Dio version remains available. It installs:
 
 1. `FlogMockInterceptor` — checks the mock rules synced from the flog
    TUI. If a rule matches, it resolves the request locally with the
    canned response; flog still sees it and tags it `Mocked`.
 2. `FlogHttpInterceptor` — records the request, response, error,
    headers, and bodies (subject to `FlogHttpConfig`).
+3. `FlogTimingHttpClientAdapter` - records response timing.
+4. Replay registration - re-executes selected requests through this Dio.
 
-Add your own interceptors after `FlogDio` construction with the usual
-`dio.interceptors.add(...)`. They run **after** flog's pair, so
-business-layer interceptors cannot hide responses from flog.
+Installation is idempotent and enforces `Mock -> HTTP logging -> business`
+order. Repeated calls do not duplicate interceptors or wrap the adapter again.
+Configure `httpClientAdapter` before calling `instrumentDio`. If the application
+later replaces the adapter or moves interceptors, call `instrumentDio(dio)` again
+to restore the timing wrapper and ordering.
+
+Dio 5.11 HTTP QUERY works through the native Dio API:
+
+```dart
+final response = await dio.query('/search',
+  data: {'filter': 'active'},
+  queryParameters: {'page': 2},
+);
+```
 
 ### Configuration
 
 ```dart
-final dio = FlogDio(
-  baseUrl: 'https://api.example.com',
-  flogConfig: FlogHttpConfig(
+final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com'));
+instrumentDio(
+  dio,
+  config: FlogHttpConfig(
     includeRequestHeaders: true,
     includeResponseHeaders: true,
     includeRequestBody: true,
@@ -103,27 +130,24 @@ final dio = FlogDio(
 );
 ```
 
-### Manual integration (without `FlogDio`)
+### FlogDio migration
 
-If you can't switch to `FlogDio`, add the interceptor manually:
+The old constructor remains available as a deprecated extension-type facade:
 
 ```dart
-final dio = Dio();
-dio.interceptors.addAll([
-  FlogHttpInterceptor(),        // MUST be first
-  ApiResponseInterceptor(),
-  LoggingInterceptor(),
-]);
+final FlogDio legacy = FlogDio(baseUrl: 'https://api.example.com');
+final Dio dio = legacy;
 ```
 
-`FlogHttpInterceptor` must run before any interceptor that might
-`handler.reject()` the response — otherwise flog never sees the
-response and the request stays `Pending` forever.
+It retains constructor, Dio assignment, SSE, options, adapter, transformer,
+interceptors, and clone migration paths without hand-writing the Dio interface.
+See [MIGRATION.md](MIGRATION.md) for runtime type semantics and SDK requirements.
 
 ## SSE
 
 v0.8 splits the SSE subsystem into three composable `StreamTransformer`s.
-Most users can ignore the transformers and just call `FlogDio.sse`:
+Most users can ignore the transformers and call `dio.sse` on an instrumented
+real Dio (or on the deprecated `FlogDio` facade):
 
 ```dart
 final sse = await dio.sse('/chat/completions',

@@ -26,6 +26,7 @@ pub(in crate::ui::help) fn lines() -> Vec<Line<'static>> {
     lines.push(kv("c", "Copy as cURL (HTTP only)"));
     lines.push(kv("y", "Copy response body / SSE merged / WS chat"));
     lines.push(kv("r", "Replay selected request (HTTP only)"));
+    lines.push(kv("m", "Cycle method filter (includes QUERY)"));
     lines.push(kv("M", "Create Mock rule from selected request"));
     lines.push(kv("Ctrl+m", "Open Mock rules management panel"));
     lines.push(kv("E", "Expand all JSON sections"));
@@ -61,7 +62,7 @@ pub(in crate::ui::help) fn lines() -> Vec<Line<'static>> {
     lines.push(Line::from(vec![
         Span::raw("    "),
         Span::styled(" HTTP ", Style::default().fg(TEXT).bg(SURFACE0)),
-        dim("  Standard requests (GET, POST, PUT, DELETE, PATCH)"),
+        dim("  Standard requests (GET, POST, PUT, DELETE, PATCH, QUERY)"),
     ]));
     lines.push(Line::from(vec![
         Span::raw("    "),

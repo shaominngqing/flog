@@ -60,6 +60,7 @@ pub fn method_color(method: &str) -> Color {
         "PUT" => YELLOW,
         "DELETE" => RED,
         "PATCH" => PEACH,
+        "QUERY" => LAVENDER,
         "HEAD" => OVERLAY0,
         "OPTIONS" => MAUVE,
         _ => SUBTEXT0,

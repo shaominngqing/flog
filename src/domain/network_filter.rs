@@ -58,6 +58,7 @@ pub enum MethodFilter {
     Put,
     Delete,
     Patch,
+    Query,
 }
 
 impl MethodFilter {
@@ -69,6 +70,7 @@ impl MethodFilter {
             Self::Put => method.eq_ignore_ascii_case("PUT"),
             Self::Delete => method.eq_ignore_ascii_case("DELETE"),
             Self::Patch => method.eq_ignore_ascii_case("PATCH"),
+            Self::Query => method.eq_ignore_ascii_case("QUERY"),
         }
     }
 }
@@ -85,6 +87,7 @@ impl FilterVariant for MethodFilter {
             Self::Put => "PUT",
             Self::Delete => "DEL",
             Self::Patch => "PATCH",
+            Self::Query => "QUERY",
         }
     }
     fn variants() -> &'static [Self] {
@@ -95,6 +98,7 @@ impl FilterVariant for MethodFilter {
             Self::Put,
             Self::Delete,
             Self::Patch,
+            Self::Query,
         ]
     }
 }

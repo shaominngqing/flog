@@ -184,6 +184,28 @@ discriminator lives in `"t"` (to keep it disjoint from the outer
 }
 ```
 
+`method` remains an open string. Dio 5.11 QUERY uses `"method":"QUERY"`
+without a new protocol variant. The optional `source` string is omitted for
+normal app requests and set to `"replay"` for TUI replay; older peers ignore
+the additive field.
+
+**QUERY replay request (additive source metadata):**
+
+```json
+{
+  "type": "net",
+  "t": "req",
+  "id": 43,
+  "p": "http",
+  "method": "QUERY",
+  "url": "https://api.example.com/v1/search?page=2",
+  "headers": {"Content-Type": "application/json"},
+  "body": "{\"filter\":\"active\"}",
+  "source": "replay",
+  "ts": 1700000001000
+}
+```
+
 **Response:**
 
 ```json
@@ -434,10 +456,12 @@ Replay is a round-trip:
    back through the same client (and therefore through the active
    `FlogMockInterceptor` — a replay can still land on a mock rule).
 3. The request produces new `FlogNetKind::Req` + `Res` / `Chunk` / `Err`
-   frames with a fresh `id`, marked `EntrySource::Replay` on the Rust
-   side via the `source` field. (Mocked responses from the replay
-   path still set `mocked: true` on `Res`, so the entry shows both
-   `Replay` and `Mocked` indicators.)
+   frames with a fresh `id`. The `Req` includes additive
+   `source: "replay"`, which Rust maps to `EntrySource::Replay`. Mocked
+   responses from the replay path still set `mocked: true` on `Res`.
+
+QUERY replay is identical to other HTTP replay: the method stays `QUERY` and
+the original body and headers are forwarded unchanged.
 
 This means replaying a request that was originally mocked will produce
 another mocked response — by design, so that mock-rule iteration

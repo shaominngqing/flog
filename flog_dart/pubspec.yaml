@@ -1,13 +1,13 @@
 name: flog_dart
-description: Flutter companion for flog terminal log viewer. Structured logging, Network Inspector (HTTP/SSE/WS), FlogDio drop-in, mock interceptor. Tree-shakes to zero in release builds.
-version: 0.10.1
+description: Flutter companion for flog terminal log viewer. Structured logging, idempotent Dio instrumentation, Network Inspector, and mocks.
+version: 0.11.0
 homepage: https://github.com/shaominngqing/flog
 repository: https://github.com/shaominngqing/flog/tree/master/flog_dart
 
 dependencies:
   flutter:
     sdk: flutter
-  dio: ">=4.0.0 <6.0.0"
+  dio: ">=5.10.0 <6.0.0"
   web_socket_channel: ">=2.0.0 <4.0.0"
   package_info_plus: ">=1.0.0 <12.0.0"
   meta: ">=1.8.0 <2.0.0"
@@ -18,5 +18,5 @@ dev_dependencies:
     sdk: flutter
 
 environment:
-  sdk: ^3.0.0
-  flutter: ">=3.0.0"
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.19.0"

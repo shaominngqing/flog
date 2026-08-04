@@ -161,6 +161,7 @@ pub fn net_req(id: u64, method: &str, url: &str) -> FlogNetKind {
         headers: None,
         body: None,
         size: None,
+        source: None,
         ts: None,
     }
 }

@@ -21,3 +21,9 @@ flog_dart/.packages
 # flog_dart is a library package published to pub.dev — pubspec.lock is
 # per-consumer and should not be committed for libraries.
 flog_dart/pubspec.lock
+flog_dart/compatibility/*/pubspec.lock
+flog_dart/compatibility/*/.dart_tool/
+flog_dart/compatibility/*/build/
+flog_dart/compatibility/*/.flutter-plugins-dependencies
+flog_dart/compatibility/*/.flutter-plugins
+flog_dart/compatibility/*/.packages

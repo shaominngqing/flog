@@ -89,6 +89,36 @@ fn net_list_includes_protocol_specific_counts_without_bodies() {
     assert!(items[0].get("request_headers").is_none());
 }
 
+#[test]
+fn net_list_filters_query_case_insensitively() {
+    let mut app = App::new();
+    push_http(
+        &mut app,
+        11,
+        "QUERY",
+        "/search",
+        Some(200),
+        NetworkStatus::Completed,
+        25,
+    );
+
+    let items = build_net_list(
+        &app,
+        NetListOptions {
+            last: 10,
+            failed: false,
+            status: None,
+            method: Some("query".to_string()),
+            url: None,
+            protocol: None,
+            slow: None,
+        },
+    );
+
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0]["method"], "QUERY");
+}
+
 fn push_http(
     app: &mut App,
     id: u64,

@@ -1,0 +1,39 @@
+name: flog_dart Dio compatibility
+
+on:
+  pull_request:
+    paths:
+      - 'flog_dart/**'
+      - '.github/workflows/flog-dart-compat.yml'
+  push:
+    branches:
+      - master
+    paths:
+      - 'flog_dart/**'
+      - '.github/workflows/flog-dart-compat.yml'
+
+jobs:
+  dio-compatibility:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture:
+          - dio_5_10
+          - dio_5_11
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve ${{ matrix.fixture }}
+        working-directory: flog_dart/compatibility/${{ matrix.fixture }}
+        run: flutter pub get
+      - name: Analyze ${{ matrix.fixture }}
+        working-directory: flog_dart/compatibility/${{ matrix.fixture }}
+        run: flutter analyze
+      - name: Compile and test ${{ matrix.fixture }}
+        working-directory: flog_dart/compatibility/${{ matrix.fixture }}
+        run: flutter test
