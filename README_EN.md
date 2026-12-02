@@ -11,11 +11,34 @@
 
 **Terminal log viewer + network inspector for Flutter developers.**
 
-![Logs main view](docs/screenshots/logs-main.png)
+## See your first log
+
+Install the CLI on your computer, then add the app dependency from the root of your Flutter project.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/shaominngqing/flog/master/install.sh | bash
+flutter pub add flog_dart
 ```
+
+Add the initialization and a test log to your existing `main()`. Keep your own root widget.
+
+```dart
+import 'package:flog_dart/flog_dart.dart';
+import 'package:flutter/widgets.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  Flog.init();
+  debugPrint('flog ready');
+  runApp(MyApp());
+}
+```
+
+Start the debug app with `flutter run`. In another terminal, run `flog`. When **Logs** shows `flog ready`, your app is connected.
+
+**Inspect a request** by adding `instrumentDio(dio);` after configuring your existing Dio instance. Send a request through that instance and press `2` to see it in **Network**.
+
+![Logs main view](docs/screenshots/logs-main.png)
 
 ## Screenshots
 
@@ -175,28 +198,6 @@ use `--agent codex|claude|cursor` to target one tool.
 
 ## With flog_dart
 
-flog recognises any Flutter log output; pair it with [flog_dart](https://pub.dev/packages/flog_dart) for precise level / tag parsing and the Network Inspector:
-
-```yaml
-# pubspec.yaml
-dependencies:
-  flog_dart: ^0.11.0
-```
-
-### Bootstrap
-
-Call `Flog.init()` as early as possible in `main()` — synchronous, non-blocking:
-
-```dart
-import 'package:flog_dart/flog_dart.dart';
-
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  Flog.init();
-  runApp(MyApp());
-}
-```
-
 ### Network Inspector (recommended)
 
 Instrument the real `Dio` your application already owns:
@@ -355,10 +356,7 @@ once it finds a connectable `flog_dart` app.
 - [`docs/PROTOCOL.md`](docs/PROTOCOL.md) — wire protocol spec.
 - [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — audit taxonomy, testing rules, commit format.
 
-Current version (**0.8.1**) — fixes redundant mobile resume reconnects and iOS USB multi-interface DeviceID handoff, while keeping Network Timing collection, terminal timelines, progressive `flog ai` inspection commands,
-and `flog install-skill` project guidance for Codex, Claude Code, and Cursor,
-while keeping AI output compact and redacted by default. See
-`docs/superpowers/` for the campaign audit trail.
+Current version **0.9.1**. See the [changelog](CHANGELOG.md) for release notes.
 
 ## License
 

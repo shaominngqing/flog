@@ -126,23 +126,24 @@ pub(super) fn draw_jump_to_bottom(f: &mut Frame, app: &mut App, area: Rect) {
 }
 
 pub(super) fn draw_not_connected(f: &mut Frame, _app: &mut App, area: Rect) {
-    let logo_h = LOGO.len() as u16 + 13; // logo + spacing + subtitle + spacer + Quick Start card (7)
-    let start_y = area.height.saturating_sub(logo_h) / 2;
-
-    let mut lines: Vec<Line> = Vec::new();
-    for _ in 0..start_y {
+    let card_height = 9;
+    let banner_height = LOGO.len() as u16 + 3;
+    let show_banner = area.height >= banner_height + card_height;
+    let content_height = if show_banner {
+        banner_height + card_height
+    } else {
+        card_height
+    };
+    let mut lines = vec![Line::raw(""); (area.height.saturating_sub(content_height) / 2) as usize];
+    if show_banner {
+        lines.extend(logo_lines());
+        lines.push(Line::raw(""));
+        lines.push(Line::from(Span::styled(
+            "   Flutter Log Viewer · Network Inspector",
+            Style::default().fg(OVERLAY0),
+        )));
         lines.push(Line::raw(""));
     }
-
-    for logo_line in logo_lines() {
-        lines.push(logo_line);
-    }
-    lines.push(Line::raw(""));
-    lines.push(Line::from(Span::styled(
-        "   Flutter Log Viewer · Network Inspector",
-        Style::default().fg(OVERLAY0),
-    )));
-    lines.push(Line::raw(""));
 
     // Quick Start bordered card
     let indent = "    ";
@@ -165,11 +166,13 @@ pub(super) fn draw_not_connected(f: &mut Frame, _app: &mut App, area: Rect) {
     };
 
     lines.push(Line::from(Span::styled(top, border_style)));
-    lines.push(card_row("  Quick Start                               "));
-    lines.push(card_row("   1. Add flog_dart to your Flutter app     "));
-    lines.push(card_row("   2. Run your app in debug mode            "));
-    lines.push(card_row("   3. flog will auto-connect                "));
-    lines.push(card_row("                                            "));
+    lines.push(card_row("  Quick Start"));
+    lines.push(card_row("  1. flutter pub add flog_dart"));
+    lines.push(card_row("  2. In main(), before runApp():"));
+    lines.push(card_row("  WidgetsFlutterBinding.ensureInitialized();"));
+    lines.push(card_row("  Flog.init();"));
+    lines.push(card_row("  debugPrint('flog ready');"));
+    lines.push(card_row("  3. Start the app with flutter run."));
     lines.push(Line::from(Span::styled(bot, border_style)));
 
     f.render_widget(Paragraph::new(lines).style(Style::default().bg(BASE)), area);
@@ -224,6 +227,11 @@ pub(super) fn draw_waiting_for_logs(f: &mut Frame, app: &mut App, area: Rect) {
         Span::styled(format!("   {}  ", spinner), Style::default().fg(BLUE)),
         Span::styled("Waiting for logs...", Style::default().fg(SUBTEXT0)),
     ]));
+
+    lines.push(Line::from(Span::styled(
+        "   Try debugPrint('flog ready'); in your app.",
+        Style::default().fg(SUBTEXT0),
+    )));
 
     f.render_widget(Paragraph::new(lines).style(Style::default().bg(BASE)), area);
 }

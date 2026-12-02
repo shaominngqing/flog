@@ -11,11 +11,34 @@
 
 **给 Flutter 开发者的终端日志查看器 + 网络调试器。**
 
-![Logs 主界面](docs/screenshots/logs-main.png)
+## 看到第一条日志
+
+安装电脑端工具，然后在 Flutter 项目根目录添加应用端依赖。
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/shaominngqing/flog/master/install.sh | bash
+flutter pub add flog_dart
 ```
+
+在现有 `main()` 中加入初始化和一条测试日志，保留项目自己的根组件。
+
+```dart
+import 'package:flog_dart/flog_dart.dart';
+import 'package:flutter/widgets.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  Flog.init();
+  debugPrint('flog ready');
+  runApp(MyApp());
+}
+```
+
+运行 `flutter run` 启动 Debug 应用，再打开另一个终端运行 `flog`。在 **Logs** 页看到 `flog ready` 即表示连接成功。
+
+**看网络请求**　在创建并配置好业务已有的 Dio 实例后加一行 `instrumentDio(dio);`。用它发一个请求，按 `2` 在 **Network** 页查看。
+
+![Logs 主界面](docs/screenshots/logs-main.png)
 
 ## 解决什么问题
 
@@ -228,28 +251,6 @@ flog --tag Network
 
 ## 搭配 flog_dart
 
-flog 能识别任何 Flutter 日志输出。搭配 [flog_dart](https://pub.dev/packages/flog_dart) 可以获得精确的级别和 Tag 解析 + Network Inspector：
-
-```bash
-# pubspec.yaml
-dependencies:
-  flog_dart: ^0.11.0
-```
-
-### 初始化
-
-在 App 启动时尽早调用一次 `Flog.init()`，同步执行、零阻塞：
-
-```dart
-import 'package:flog_dart/flog_dart.dart';
-
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  Flog.init();  // 自动注册 hook + 启动 server + 后台获取 app info
-  runApp(MyApp());
-}
-```
-
 ### 快速接入 Network Inspector（推荐）
 
 instrument 业务已有的真实 `Dio`，自动接入 Network Inspector + Mock：
@@ -408,9 +409,7 @@ flog devices     # 列出发现的设备和 flog_dart App
 - [`docs/PROTOCOL.md`](docs/PROTOCOL.md) — flog ↔ flog_dart 线协议规范。
 - [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — 审计分类 / 测试规约 / commit 约定。
 
-当前版本 **0.8.1** —— 修复移动端恢复前台时的重复重连和 iOS USB 多接口 DeviceID 切换问题，并保留 Network Timing 采集、终端时间线和渐进式 `flog ai` 检查命令。
-`flog install-skill` 项目级 AI 使用说明，覆盖 Codex、Claude Code、Cursor，
-同时保持 AI 输出默认精简和脱敏。完整审计线索见 `docs/superpowers/`。
+当前版本 **0.9.1**。更新记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## License
 

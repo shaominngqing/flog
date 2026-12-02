@@ -902,7 +902,7 @@ fn help_contains_setup_section() {
     let buf = render_help(140, 140);
     let text = full_text(&buf);
     assert!(text.contains("Setup"));
-    assert!(text.contains("FlogHttpInterceptor"));
+    assert!(text.contains("instrumentDio(dio)"));
 }
 
 #[test]

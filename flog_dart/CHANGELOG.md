@@ -3,6 +3,15 @@
 All notable changes to `flog_dart`. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 0.11.1 — 2026-12-02
+
+- Update the quick start and Flutter example to initialize flog and record
+  `flog ready` so developers can verify the connection in the Logs tab.
+- Document how to add the app dependency and inspect requests from an
+  existing Dio instance.
+
+---
+
 ## 0.11.0 - 2026-08-04
 
 ### Added

@@ -142,10 +142,13 @@ fn seed_logs(app: &mut App, entries: Vec<LogEntry>) {
 #[test]
 fn ui_010_empty_store_no_client_shows_quick_start_card() {
     let mut app = App::default();
-    let buf = render_logs(&mut app, 100, 30);
+    let buf = render_logs(&mut app, 80, 24);
     let text = full_text(&buf);
     assert!(text.contains("Quick Start"), "missing Quick Start card");
-    assert!(text.contains("flog_dart"), "missing flog_dart hint");
+    assert!(text.contains("flutter pub add flog_dart"));
+    assert!(text.contains("Flog.init()"));
+    assert!(text.contains("flog ready"));
+    assert!(text.contains("flutter run"));
 }
 
 #[test]

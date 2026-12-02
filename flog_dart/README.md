@@ -13,17 +13,12 @@ the whole package out of the binary.
 
 ## Installation
 
-`flog_dart` is debug-only. Put it under `dev_dependencies` to keep it
-out of release dependency resolution:
+Install the [flog CLI](https://github.com/shaominngqing/flog#安装) on your
+computer. From the root of your Flutter app, add the package to its dependencies:
 
-```yaml
-dev_dependencies:
-  flog_dart: ^0.11.0
+```bash
+flutter pub add flog_dart
 ```
-
-If you need to reference types from `flog_dart` in your own code
-(e.g. a subclass of `FlogLogger`), use a regular `dependencies:` entry;
-`flogEnabled` still tree-shakes the implementation out in release builds.
 
 ### Requirements
 
@@ -37,17 +32,23 @@ APIs and the former `>=4.0.0` claim was not backed by compatibility tests.
 
 ## Quick start
 
-One line in `main()`:
+Add these lines to your existing entry point, keeping your own root widget.
 
 ```dart
 import 'package:flog_dart/flog_dart.dart';
+import 'package:flutter/widgets.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   Flog.init();
+  debugPrint('flog ready');
   runApp(MyApp());
 }
 ```
+
+Run the app with `flutter run`, then start `flog` in another terminal. Look for
+`flog ready` in **Logs**. To inspect requests, call `instrumentDio(dio);` after
+configuring your existing Dio instance and press `2` to open **Network**.
 
 `Flog.init({int port = 9753})` is synchronous and zero-blocking. It:
 

@@ -223,7 +223,7 @@ fn ui_029_empty_network_shows_empty_state() {
     let buf = render_network(&mut app, 120, 20);
     let text = full_text(&buf);
     assert!(
-        text.contains("Network Inspector") || text.contains("FlogHttpInterceptor"),
+        text.contains("Network Inspector") && text.contains("instrumentDio(dio)"),
         "expected empty-state hint"
     );
 }

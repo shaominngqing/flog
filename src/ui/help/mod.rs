@@ -167,18 +167,11 @@ pub fn draw_help(f: &mut Frame) {
     lines.push(blank());
     lines.push(Line::from(vec![
         Span::raw("    "),
-        dim("Add to your Dio instance:"),
+        dim("After configuring your Dio instance, call"),
     ]));
     lines.push(Line::from(vec![
         Span::raw("    "),
-        Span::styled("dio.interceptors.add(", Style::default().fg(TEXT)),
-        Span::styled("FlogHttpInterceptor()", Style::default().fg(GREEN)),
-        Span::styled(");", Style::default().fg(TEXT)),
-    ]));
-    lines.push(Line::from(vec![
-        Span::raw("    "),
-        Span::styled("\u{26a0} ", Style::default().fg(YELLOW)),
-        dim("Must be added BEFORE response-modifying interceptors"),
+        Span::styled("instrumentDio(dio);", Style::default().fg(GREEN)),
     ]));
     lines.push(blank());
     lines.push(Line::from(vec![

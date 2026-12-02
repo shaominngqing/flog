@@ -1,18 +1,14 @@
 import 'package:flog_dart/flog_dart.dart';
-
-// One logger per module — tag is fixed at creation.
-final log = FlogLogger('Network');
+import 'package:flutter/material.dart';
 
 void main() {
-  // Single-letter shorthand (like the `logger` package)
-  log.i('-> GET /api/users');
-  log.d('Response: 200 OK (128ms)');
-  log.w('Retry #2 after timeout');
-  log.e('Connection refused', error: 'SocketException');
+  WidgetsFlutterBinding.ensureInitialized();
+  Flog.init();
+  debugPrint('flog ready');
 
-  // Full-word methods work too (like talker / loggy)
-  final auth = FlogLogger('Auth');
-  auth.info('Login succeeded');
-  auth.warning('Token expires in 5 min');
-  auth.error('Refresh failed', error: 'Unauthorized');
+  runApp(const MaterialApp(
+    home: Scaffold(
+      body: Center(child: Text('Open flog and look for “flog ready” in Logs.')),
+    ),
+  ));
 }

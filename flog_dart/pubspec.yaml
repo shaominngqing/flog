@@ -1,6 +1,6 @@
 name: flog_dart
 description: Flutter companion for flog terminal log viewer. Structured logging, idempotent Dio instrumentation, Network Inspector, and mocks.
-version: 0.11.0
+version: 0.11.1
 homepage: https://github.com/shaominngqing/flog
 repository: https://github.com/shaominngqing/flog/tree/master/flog_dart
 

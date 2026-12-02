@@ -34,11 +34,11 @@ pub(super) fn draw_empty_network(f: &mut Frame, app: &mut App, area: Rect) {
         )));
         lines.push(Line::raw(""));
         lines.push(Line::from(Span::styled(
-            "    Add FlogHttpInterceptor to your Dio instance",
+            "    Call instrumentDio(dio); after configuring Dio.",
             Style::default().fg(OVERLAY0),
         )));
         lines.push(Line::from(Span::styled(
-            "    to see network requests here.",
+            "    Send a request with that instance to see it here.",
             Style::default().fg(SURFACE1),
         )));
     } else {

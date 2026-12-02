@@ -3,6 +3,15 @@
 All notable changes to flog. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 0.9.1 — 2026-12-02
+
+- The installer now downloads the latest stable CLI release by default.
+  Set `FLOG_VERSION_OVERRIDE` to install a specific release.
+- The Logs welcome screen shows how to connect a Flutter app and record
+  its first log. Network setup now points to `instrumentDio(dio)`.
+
+---
+
 ## 0.9.0 — 2026-08-04
 
 ### What's new

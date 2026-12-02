@@ -5,6 +5,8 @@
 # Install:
 #   curl -fsSL https://raw.githubusercontent.com/shaominngqing/flog/master/install.sh | bash
 #
+# Pin a release with FLOG_VERSION_OVERRIDE=vX.Y.Z.
+#
 # Install to a specific directory:
 #   curl -fsSL https://raw.githubusercontent.com/shaominngqing/flog/master/install.sh | FLOG_INSTALL_DIR=/usr/local/bin bash
 #
@@ -14,7 +16,6 @@
 
 set -euo pipefail
 
-FLOG_VERSION="0.8.1"
 REPO="shaominngqing/flog"
 
 NC='\033[0m'; BOLD='\033[1m'; DIM='\033[2m'
@@ -58,13 +59,30 @@ echo ""
 # ── Select version ──
 step "Select release"
 
-VERSION="${FLOG_VERSION_OVERRIDE:-$FLOG_VERSION}"
-if [[ "$VERSION" == v* ]]; then
-    LATEST_TAG="$VERSION"
-    VERSION="${VERSION#v}"
-else
-    LATEST_TAG="v${VERSION}"
+CURL_RETRY=(--retry 5 --retry-delay 1 --connect-timeout 15)
+if curl --help all 2>/dev/null | grep -q -- '--retry-all-errors'; then
+    CURL_RETRY+=(--retry-all-errors)
 fi
+
+if [ -n "${FLOG_VERSION_OVERRIDE:-}" ]; then
+    LATEST_TAG="v${FLOG_VERSION_OVERRIDE#v}"
+else
+    RELEASE_URL="https://github.com/${REPO}/releases/latest"
+    if command -v curl >/dev/null 2>&1; then
+        HEADERS=$(curl -fsSI "${CURL_RETRY[@]}" "$RELEASE_URL") || fail "Could not look up the latest flog release."
+    elif command -v wget >/dev/null 2>&1; then
+        HEADERS=$(wget --spider --server-response --timeout=15 --tries=3 "$RELEASE_URL" 2>&1) || fail "Could not look up the latest flog release."
+    else
+        fail "Install curl or wget to download flog."
+    fi
+    # GitHub redirects /releases/latest to /releases/tag/<stable tag>.
+    LATEST_TAG=$(printf '%s\n' "$HEADERS" | awk '
+        tolower($1) == "location:" && $2 ~ /\/releases\/tag\/v[0-9]/ {
+            sub(/\r$/, "", $2); sub(/^.*\//, "", $2); print $2; exit
+        }')
+    [ -n "$LATEST_TAG" ] || fail "No stable flog release found. Set FLOG_VERSION_OVERRIDE to install a specific version."
+fi
+VERSION="${LATEST_TAG#v}"
 ok "v${VERSION}"
 
 # ── Detect platform ──
@@ -123,10 +141,6 @@ _draw_progress() {
 }
 
 DOWNLOADED=false
-CURL_RETRY=(--retry 5 --retry-delay 1 --connect-timeout 15)
-if curl --help all 2>/dev/null | grep -q -- '--retry-all-errors'; then
-    CURL_RETRY+=(--retry-all-errors)
-fi
 
 if command -v curl >/dev/null 2>&1; then
     TOTAL_SIZE=$(curl -fLIs "${CURL_RETRY[@]}" "$DOWNLOAD_URL" 2>/dev/null \
@@ -264,5 +278,7 @@ fi
 # ── Done ──
 echo ""
 echo -e "  ${GREEN}${BOLD}Done!${NC} Run ${C1}${BOLD}flog${NC} to start."
-echo -e "  ${DIM}Then run ${NC}flutter run${DIM} in another terminal.${NC}"
+echo "  In your Flutter project: flutter pub add flog_dart"
+echo "  Call Flog.init() before runApp(), then debugPrint('flog ready');"
+echo "  Start the app with flutter run and look for flog ready in Logs."
 echo ""
